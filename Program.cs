@@ -5,36 +5,51 @@ class Program
     //    - заглавная буква → то же, но первая латинская буква заглавная: 'Ж' → "Zh", 'Щ' → "Shch";
     //      если латинская запись пустая ('Ъ', 'Ь') → "";
     //    - символа нет в таблице (пробел, дефис, цифра, латинская буква) → сам символ строкой: '-' → "-".
-    static string LatinLetter(char c)
+   static string LatinLetter(char c)
+{
+    char lower = char.ToLower(c);
+    for (int i = 0; i < Alphabet.Latin.Length; i++)
     {
-        // TODO: напишите решение здесь
-        return "";
+        if (Alphabet.Cyrillic[i] == lower)
+        {
+            string latin = Alphabet.Latin[i];
+            if (char.IsUpper(c) && latin.Length > 0)
+                return char.ToUpper(latin[0]) + latin.Substring(1);
+            return latin;
+        }
     }
+    return c.ToString();
+}
 
-    // 2) Вся строка латиницей: каждый символ через LatinLetter.
-    // Пример: "Ахметова Айгерим Болатқызы" → "Akhmetova Aigerim Bolatkyzy"
-    static string ToLatin(string text)
-    {
-        // TODO: напишите решение здесь
-        return "";
-    }
+static string ToLatin(string text)
+{
+    string result = "";
+    foreach (char c in text)
+        result += LatinLetter(c);
+    return result;
+}
 
-    // 3) Фамилии (первые слова ФИО) кириллицей разные, а латиницей одинаковые.
-    // Пример: "Әлиев Мұрат Серікұлы" и "Алиев Мирас Ринатович" → true (обе фамилии "Aliev")
-    //         "Ким Анна Сергеевна" и "Ким Алексей Викторович" → false (фамилии одинаковые и кириллицей)
-    static bool SameInLatin(string fullName1, string fullName2)
-    {
-        // TODO: напишите решение здесь
-        return false;
-    }
+static bool SameInLatin(string fullName1, string fullName2)
+{
+    string surname1 = fullName1.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0].ToLower();
+    string surname2 = fullName2.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0].ToLower();
+    return surname1 != surname2 && ToLatin(surname1) == ToLatin(surname2);
+}
 
-    // 4) Выведите все пары студентов из names, для которых SameInLatin = true, по одной строке:
-    //    "Әлиев Мұрат Серікұлы и Алиев Мирас Ринатович: Aliev"
-    //    Каждую пару один раз: names[i] и names[j] при i < j, в порядке списка.
-    static void PrintSameInLatin(string[] names)
+static void PrintSameInLatin(string[] names)
+{
+    for (int i = 0; i < names.Length; i++)
     {
-        // TODO: напишите решение здесь
+        for (int j = i + 1; j < names.Length; j++)
+        {
+            if (SameInLatin(names[i], names[j]))
+            {
+                string surname = names[i].Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+                Console.WriteLine($"{names[i]} и {names[j]}: {ToLatin(surname)}");
+            }
+        }
     }
+}
 
     static void Main(string[] args)
     {
